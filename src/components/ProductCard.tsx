@@ -58,7 +58,7 @@ export function ProductCard({
               onClick={() =>
                 onQuantityChange(product.id, Math.max(0, quantity - 1))
               }
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-navy/20 text-navy transition-colors hover:border-gold hover:bg-gold/10 disabled:opacity-30"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-navy/20 text-lg text-navy transition-colors hover:border-gold hover:bg-gold/10 disabled:opacity-30"
               disabled={quantity === 0}
               aria-label={`Decrease ${product.name} quantity`}
             >
@@ -70,7 +70,7 @@ export function ProductCard({
             <button
               type="button"
               onClick={() => onQuantityChange(product.id, quantity + 1)}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-navy/20 text-navy transition-colors hover:border-gold hover:bg-gold/10"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-navy/20 text-lg text-navy transition-colors hover:border-gold hover:bg-gold/10"
               aria-label={`Increase ${product.name} quantity`}
             >
               +

@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { formatPrice, products } from "@/lib/products";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { ProductCard } from "./ProductCard";
+import { WhatsAppFab } from "./WhatsAppFab";
 
 function WhatsAppIcon() {
   return (
@@ -46,6 +47,17 @@ export function HomeContent() {
     0,
   );
 
+  const itemCount = selectedItems.reduce((sum, item) => sum + item.quantity, 0);
+
+  useEffect(() => {
+    if (itemCount > 0) {
+      document.body.classList.add("has-mobile-checkout");
+    } else {
+      document.body.classList.remove("has-mobile-checkout");
+    }
+    return () => document.body.classList.remove("has-mobile-checkout");
+  }, [itemCount]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -83,54 +95,61 @@ export function HomeContent() {
 
   return (
     <>
-      <section className="relative overflow-hidden bg-navy">
+      <section
+        className="relative overflow-hidden bg-navy"
+        aria-labelledby="hero-heading"
+      >
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--color-gold)_0%,_transparent_50%)] opacity-10" />
-        <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-10 px-4 py-20 sm:px-6 lg:flex-row lg:py-28">
+        <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-8 px-4 py-14 sm:gap-10 sm:px-6 sm:py-20 lg:flex-row lg:py-28">
           <div className="flex-1 text-center lg:text-left">
-            <p className="text-sm font-semibold tracking-[0.25em] text-gold uppercase">
+            <p className="text-xs font-semibold tracking-[0.2em] text-gold uppercase sm:text-sm sm:tracking-[0.25em]">
               Premium Quality
             </p>
-            <h1 className="mt-3 font-serif text-4xl font-bold leading-tight text-cream sm:text-5xl lg:text-6xl">
+            <h1
+              id="hero-heading"
+              className="mt-3 font-serif text-3xl font-bold leading-tight text-cream min-[480px]:text-4xl sm:text-5xl lg:text-6xl"
+            >
               AF Products
             </h1>
-            <p className="mt-2 font-serif text-xl text-gold sm:text-2xl">
+            <p className="mt-2 font-serif text-lg text-gold sm:text-xl lg:text-2xl">
               Fresh • Hygienic • Delicious
             </p>
-            <p className="mt-6 max-w-lg text-base leading-relaxed text-cream/70">
+            <p className="mx-auto mt-5 max-w-lg text-sm leading-relaxed text-cream/70 sm:mt-6 sm:text-base lg:mx-0">
               Authentic Sri Lankan pickles and nutritious red rice flour —
               handcrafted with care and delivered straight to your door.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
+            <div className="mt-7 flex w-full flex-col gap-3 sm:mt-8 sm:w-auto sm:flex-row sm:justify-center lg:justify-start">
               <a
                 href="#products"
-                className="rounded-full bg-gold px-8 py-3.5 text-center text-sm font-semibold text-navy transition-colors hover:bg-gold-light"
+                className="min-h-12 rounded-full bg-gold px-8 py-3.5 text-center text-sm font-semibold leading-none text-navy transition-colors hover:bg-gold-light sm:flex sm:items-center sm:justify-center"
               >
                 Browse Products
               </a>
               <a
                 href="#order"
-                className="rounded-full border border-cream/30 px-8 py-3.5 text-center text-sm font-semibold text-cream transition-colors hover:border-gold hover:text-gold"
+                className="min-h-12 rounded-full border border-cream/30 px-8 py-3.5 text-center text-sm font-semibold leading-none text-cream transition-colors hover:border-gold hover:text-gold sm:flex sm:items-center sm:justify-center"
               >
                 Order Now
               </a>
             </div>
           </div>
-          <div className="relative flex-shrink-0">
-            <div className="absolute -inset-4 rounded-full border border-gold/30" />
+          <div className="relative shrink-0">
+            <div className="absolute -inset-3 rounded-full border border-gold/30 sm:-inset-4" />
             <Image
               src="/logo.png"
-              alt="AF Products — Premium pickles and red rice flour"
+              alt="AF Products — Premium Sri Lankan pickles and red rice flour, Eravur Patru"
               width={280}
               height={280}
-              className="relative rounded-full shadow-2xl"
+              className="relative h-44 w-44 rounded-full shadow-2xl sm:h-56 sm:w-56 lg:h-[280px] lg:w-[280px]"
               priority
+              sizes="(max-width: 640px) 176px, (max-width: 1024px) 224px, 280px"
             />
           </div>
         </div>
       </section>
 
-      <section className="border-b border-gold/10 bg-white py-12">
-        <div className="mx-auto grid max-w-4xl grid-cols-3 gap-6 px-4 text-center sm:px-6">
+      <section className="border-b border-gold/10 bg-white py-8 sm:py-12" aria-label="Brand values">
+        <div className="mx-auto grid max-w-4xl grid-cols-1 gap-6 px-4 sm:grid-cols-3 sm:gap-4 sm:px-6">
           {[
             { label: "Fresh", desc: "Made with quality ingredients" },
             { label: "Hygienic", desc: "Prepared with utmost care" },
@@ -144,13 +163,16 @@ export function HomeContent() {
         </div>
       </section>
 
-      <section id="products" className="py-20">
+      <section id="products" className="py-12 sm:py-20" aria-labelledby="products-heading">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mb-12 text-center">
-            <p className="text-sm font-semibold tracking-widest text-gold uppercase">
+          <div className="mb-8 text-center sm:mb-12">
+            <p className="text-xs font-semibold tracking-widest text-gold uppercase sm:text-sm">
               Our Products / எங்கள் பொருட்கள்
             </p>
-            <h2 className="mt-2 font-serif text-3xl font-bold text-navy sm:text-4xl">
+            <h2
+              id="products-heading"
+              className="mt-2 font-serif text-2xl font-bold text-navy sm:text-3xl lg:text-4xl"
+            >
               Premium Pickles &amp; Flour
             </h2>
             <p className="mt-1 font-tamil text-xl text-navy/70">
@@ -169,7 +191,7 @@ export function HomeContent() {
           <h3 className="mb-6 font-serif text-lg font-semibold text-navy">
             Pickles <span className="text-navy/50">/ ஊறுகாய்</span>
           </h3>
-          <div className="mb-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mb-8 grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 sm:gap-6 lg:grid-cols-4">
             {pickles.map((product) => (
               <ProductCard
                 key={product.id}
@@ -183,7 +205,7 @@ export function HomeContent() {
           <h3 className="mb-6 font-serif text-lg font-semibold text-navy">
             Flour <span className="text-navy/50">/ மாவு</span>
           </h3>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 sm:max-w-md sm:gap-6 lg:max-w-none lg:grid-cols-4">
             {flour.map((product) => (
               <ProductCard
                 key={product.id}
@@ -196,13 +218,16 @@ export function HomeContent() {
         </div>
       </section>
 
-      <section id="order" className="bg-cream py-20">
+      <section id="order" className="bg-cream py-12 sm:py-20" aria-labelledby="order-heading">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mb-12 text-center">
-            <p className="text-sm font-semibold tracking-widest text-gold uppercase">
-              Place Your Order
+          <div className="mb-8 text-center sm:mb-12">
+            <p className="text-xs font-semibold tracking-widest text-gold uppercase sm:text-sm">
+              Place Your Order / ஆர்டர் செய்யுங்கள்
             </p>
-            <h2 className="mt-2 font-serif text-3xl font-bold text-navy sm:text-4xl">
+            <h2
+              id="order-heading"
+              className="mt-2 font-serif text-2xl font-bold text-navy sm:text-3xl lg:text-4xl"
+            >
               Order via WhatsApp
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-navy/60">
@@ -211,7 +236,7 @@ export function HomeContent() {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="grid gap-10 lg:grid-cols-2">
+          <form onSubmit={handleSubmit} className="grid gap-8 lg:grid-cols-2 lg:gap-10">
             <div>
               <h3 className="mb-6 font-serif text-xl font-bold text-navy">
                 Your Details
@@ -230,7 +255,9 @@ export function HomeContent() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Your full name"
-                    className="w-full rounded-xl border border-gold/20 bg-white px-4 py-3 text-navy placeholder:text-navy/30 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20"
+                    autoComplete="name"
+                    enterKeyHint="next"
+                    className="w-full rounded-xl border border-gold/20 bg-white px-4 py-3.5 text-base text-navy placeholder:text-navy/30 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20 sm:py-3 sm:text-sm"
                   />
                 </div>
                 <div>
@@ -246,7 +273,9 @@ export function HomeContent() {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="07X XXX XXXX"
-                    className="w-full rounded-xl border border-gold/20 bg-white px-4 py-3 text-navy placeholder:text-navy/30 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20"
+                    autoComplete="tel"
+                    enterKeyHint="next"
+                    className="w-full rounded-xl border border-gold/20 bg-white px-4 py-3.5 text-base text-navy placeholder:text-navy/30 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20 sm:py-3 sm:text-sm"
                   />
                 </div>
                 <div>
@@ -261,8 +290,10 @@ export function HomeContent() {
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder="Your full delivery address"
+                    autoComplete="street-address"
+                    enterKeyHint="done"
                     rows={3}
-                    className="w-full resize-none rounded-xl border border-gold/20 bg-white px-4 py-3 text-navy placeholder:text-navy/30 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20"
+                    className="w-full resize-none rounded-xl border border-gold/20 bg-white px-4 py-3.5 text-base text-navy placeholder:text-navy/30 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20 sm:py-3 sm:text-sm"
                   />
                 </div>
                 <div>
@@ -278,7 +309,7 @@ export function HomeContent() {
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Any special requests or preferences"
                     rows={2}
-                    className="w-full resize-none rounded-xl border border-gold/20 bg-white px-4 py-3 text-navy placeholder:text-navy/30 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20"
+                    className="w-full resize-none rounded-xl border border-gold/20 bg-white px-4 py-3.5 text-base text-navy placeholder:text-navy/30 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20 sm:py-3 sm:text-sm"
                   />
                 </div>
               </div>
@@ -337,7 +368,7 @@ export function HomeContent() {
 
                 <button
                   type="submit"
-                  className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-6 py-4 text-base font-semibold text-white transition-all hover:bg-[#1fb855] hover:shadow-lg"
+                  className="mt-6 flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-6 py-4 text-base font-semibold text-white transition-all hover:bg-[#1fb855] hover:shadow-lg active:scale-[0.98]"
                 >
                   <WhatsAppIcon />
                   Send Order on WhatsApp
@@ -351,6 +382,8 @@ export function HomeContent() {
           </form>
         </div>
       </section>
+
+      <WhatsAppFab itemCount={itemCount} total={orderTotal} />
     </>
   );
 }
