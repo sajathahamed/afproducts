@@ -1,16 +1,21 @@
-import { WHATSAPP_NUMBER } from "./products";
+import { formatPrice, WHATSAPP_NUMBER } from "./products";
 
 export type OrderDetails = {
   name: string;
   phone: string;
   address: string;
-  items: { productName: string; quantity: number }[];
+  items: { productName: string; quantity: number; price: number }[];
   notes?: string;
 };
 
 export function buildWhatsAppUrl(order: OrderDetails): string {
+  let total = 0;
+
   const itemLines = order.items
-    .map((item) => `• ${item.productName} × ${item.quantity}`)
+    .map((item) => {
+      total += item.price * item.quantity;
+      return `• ${item.productName} × ${item.quantity} @ ${formatPrice(item.price)} = ${formatPrice(item.price * item.quantity)}`;
+    })
     .join("\n");
 
   const message = [
@@ -22,9 +27,10 @@ export function buildWhatsAppUrl(order: OrderDetails): string {
     "",
     "Items:",
     itemLines,
+    `\nTotal: ${formatPrice(total)}`,
     order.notes ? `\nNotes: ${order.notes}` : "",
     "",
-    "Please confirm availability and pricing. Thank you!",
+    "Please confirm availability. Thank you!",
   ]
     .filter(Boolean)
     .join("\n");

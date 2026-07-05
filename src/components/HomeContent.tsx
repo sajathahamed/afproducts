@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { products } from "@/lib/products";
+import { formatPrice, products } from "@/lib/products";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { ProductCard } from "./ProductCard";
 
@@ -38,7 +38,13 @@ export function HomeContent() {
     .map((p) => ({
       productName: p.name,
       quantity: quantities[p.id],
+      price: p.price,
     }));
+
+  const orderTotal = selectedItems.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0,
+  );
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -142,19 +148,26 @@ export function HomeContent() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="mb-12 text-center">
             <p className="text-sm font-semibold tracking-widest text-gold uppercase">
-              Our Products
+              Our Products / எங்கள் பொருட்கள்
             </p>
             <h2 className="mt-2 font-serif text-3xl font-bold text-navy sm:text-4xl">
               Premium Pickles &amp; Flour
             </h2>
+            <p className="mt-1 font-tamil text-xl text-navy/70">
+              பிரீமியம் ஊறுகாய் &amp; மாவு
+            </p>
             <p className="mx-auto mt-4 max-w-xl text-navy/60">
-              Select your favourites and set quantities. Pricing will be
-              confirmed when you place your order.
+              Select your favourites and set quantities. Prices shown per unit
+              in Sri Lankan Rupees.
+            </p>
+            <p className="mx-auto mt-1 max-w-xl font-tamil text-sm text-navy/50">
+              உங்களுக்குப் பிடித்த பொருட்களைத் தேர்ந்தெடுத்து அளவைக் குறிப்பிடுங்கள்.
+              விலை ஒரு அலகுக்கு இலங்கை ரூபாயில் காட்டப்படுகிறது.
             </p>
           </div>
 
           <h3 className="mb-6 font-serif text-lg font-semibold text-navy">
-            Pickles
+            Pickles <span className="text-navy/50">/ ஊறுகாய்</span>
           </h3>
           <div className="mb-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {pickles.map((product) => (
@@ -168,7 +181,7 @@ export function HomeContent() {
           </div>
 
           <h3 className="mb-6 font-serif text-lg font-semibold text-navy">
-            Flour
+            Flour <span className="text-navy/50">/ மாவு</span>
           </h3>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {flour.map((product) => (
@@ -194,7 +207,7 @@ export function HomeContent() {
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-navy/60">
               Fill in your details and send your order directly to us. We will
-              confirm availability and pricing via WhatsApp.
+              confirm availability via WhatsApp.
             </p>
           </div>
 
@@ -288,13 +301,32 @@ export function HomeContent() {
                         key={item.productName}
                         className="flex items-center justify-between border-b border-gold/10 pb-3 text-sm last:border-0"
                       >
-                        <span className="text-navy/80">{item.productName}</span>
-                        <span className="font-semibold text-navy">
+                        <div>
+                          <span className="text-navy/80">{item.productName}</span>
+                          <p className="text-xs text-navy/40">
+                            {formatPrice(item.price)} each
+                          </p>
+                        </div>
+                        <span className="text-right font-semibold text-navy">
                           × {item.quantity}
+                          <span className="block text-xs text-gold">
+                            {formatPrice(item.price * item.quantity)}
+                          </span>
                         </span>
                       </li>
                     ))}
                   </ul>
+                )}
+
+                {selectedItems.length > 0 && (
+                  <div className="mt-4 flex items-center justify-between border-t border-gold/20 pt-4">
+                    <span className="font-medium text-navy">
+                      Total / மொத்தம்
+                    </span>
+                    <span className="font-serif text-lg font-bold text-gold">
+                      {formatPrice(orderTotal)}
+                    </span>
+                  </div>
                 )}
 
                 {error && (

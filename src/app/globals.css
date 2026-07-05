@@ -16,6 +16,7 @@
   --color-cream: var(--cream);
   --font-sans: var(--font-montserrat);
   --font-serif: var(--font-playfair);
+  --font-tamil: var(--font-tamil);
 }
 
 html {
@@ -26,4 +27,8 @@ body {
   background: var(--cream);
   color: var(--navy);
   font-family: var(--font-montserrat), system-ui, sans-serif;
+}
+
+.font-tamil {
+  font-family: var(--font-tamil), var(--font-montserrat), system-ui, sans-serif;
 }
