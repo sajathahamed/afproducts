@@ -1,0 +1,324 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import { products } from "@/lib/products";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { ProductCard } from "./ProductCard";
+
+function WhatsAppIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className="h-5 w-5"
+      aria-hidden
+    >
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.435 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+    </svg>
+  );
+}
+
+export function HomeContent() {
+  const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
+  const [notes, setNotes] = useState("");
+  const [error, setError] = useState("");
+
+  const handleQuantityChange = (id: string, quantity: number) => {
+    setQuantities((prev) => ({ ...prev, [id]: quantity }));
+    setError("");
+  };
+
+  const selectedItems = products
+    .filter((p) => (quantities[p.id] ?? 0) > 0)
+    .map((p) => ({
+      productName: p.name,
+      quantity: quantities[p.id],
+    }));
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+
+    if (!name.trim()) {
+      setError("Please enter your name.");
+      return;
+    }
+    if (!phone.trim()) {
+      setError("Please enter your phone number.");
+      return;
+    }
+    if (!address.trim()) {
+      setError("Please enter your delivery address.");
+      return;
+    }
+    if (selectedItems.length === 0) {
+      setError("Please select at least one product.");
+      return;
+    }
+
+    const url = buildWhatsAppUrl({
+      name: name.trim(),
+      phone: phone.trim(),
+      address: address.trim(),
+      items: selectedItems,
+      notes: notes.trim() || undefined,
+    });
+
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
+
+  const pickles = products.filter((p) => p.category === "pickle");
+  const flour = products.filter((p) => p.category === "flour");
+
+  return (
+    <>
+      <section className="relative overflow-hidden bg-navy">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--color-gold)_0%,_transparent_50%)] opacity-10" />
+        <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-10 px-4 py-20 sm:px-6 lg:flex-row lg:py-28">
+          <div className="flex-1 text-center lg:text-left">
+            <p className="text-sm font-semibold tracking-[0.25em] text-gold uppercase">
+              Premium Quality
+            </p>
+            <h1 className="mt-3 font-serif text-4xl font-bold leading-tight text-cream sm:text-5xl lg:text-6xl">
+              AF Products
+            </h1>
+            <p className="mt-2 font-serif text-xl text-gold sm:text-2xl">
+              Fresh • Hygienic • Delicious
+            </p>
+            <p className="mt-6 max-w-lg text-base leading-relaxed text-cream/70">
+              Authentic Sri Lankan pickles and nutritious red rice flour —
+              handcrafted with care and delivered straight to your door.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
+              <a
+                href="#products"
+                className="rounded-full bg-gold px-8 py-3.5 text-center text-sm font-semibold text-navy transition-colors hover:bg-gold-light"
+              >
+                Browse Products
+              </a>
+              <a
+                href="#order"
+                className="rounded-full border border-cream/30 px-8 py-3.5 text-center text-sm font-semibold text-cream transition-colors hover:border-gold hover:text-gold"
+              >
+                Order Now
+              </a>
+            </div>
+          </div>
+          <div className="relative flex-shrink-0">
+            <div className="absolute -inset-4 rounded-full border border-gold/30" />
+            <Image
+              src="/logo.png"
+              alt="AF Products — Premium pickles and red rice flour"
+              width={280}
+              height={280}
+              className="relative rounded-full shadow-2xl"
+              priority
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className="border-b border-gold/10 bg-white py-12">
+        <div className="mx-auto grid max-w-4xl grid-cols-3 gap-6 px-4 text-center sm:px-6">
+          {[
+            { label: "Fresh", desc: "Made with quality ingredients" },
+            { label: "Hygienic", desc: "Prepared with utmost care" },
+            { label: "Delicious", desc: "Authentic Sri Lankan taste" },
+          ].map((item) => (
+            <div key={item.label}>
+              <p className="font-serif text-lg font-bold text-navy">{item.label}</p>
+              <p className="mt-1 text-xs text-navy/50 sm:text-sm">{item.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="products" className="py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="mb-12 text-center">
+            <p className="text-sm font-semibold tracking-widest text-gold uppercase">
+              Our Products
+            </p>
+            <h2 className="mt-2 font-serif text-3xl font-bold text-navy sm:text-4xl">
+              Premium Pickles &amp; Flour
+            </h2>
+            <p className="mx-auto mt-4 max-w-xl text-navy/60">
+              Select your favourites and set quantities. Pricing will be
+              confirmed when you place your order.
+            </p>
+          </div>
+
+          <h3 className="mb-6 font-serif text-lg font-semibold text-navy">
+            Pickles
+          </h3>
+          <div className="mb-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {pickles.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                quantity={quantities[product.id] ?? 0}
+                onQuantityChange={handleQuantityChange}
+              />
+            ))}
+          </div>
+
+          <h3 className="mb-6 font-serif text-lg font-semibold text-navy">
+            Flour
+          </h3>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {flour.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                quantity={quantities[product.id] ?? 0}
+                onQuantityChange={handleQuantityChange}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="order" className="bg-cream py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="mb-12 text-center">
+            <p className="text-sm font-semibold tracking-widest text-gold uppercase">
+              Place Your Order
+            </p>
+            <h2 className="mt-2 font-serif text-3xl font-bold text-navy sm:text-4xl">
+              Order via WhatsApp
+            </h2>
+            <p className="mx-auto mt-4 max-w-xl text-navy/60">
+              Fill in your details and send your order directly to us. We will
+              confirm availability and pricing via WhatsApp.
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="grid gap-10 lg:grid-cols-2">
+            <div>
+              <h3 className="mb-6 font-serif text-xl font-bold text-navy">
+                Your Details
+              </h3>
+              <div className="space-y-4">
+                <div>
+                  <label
+                    htmlFor="name"
+                    className="mb-1.5 block text-sm font-medium text-navy/80"
+                  >
+                    Full Name *
+                  </label>
+                  <input
+                    id="name"
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your full name"
+                    className="w-full rounded-xl border border-gold/20 bg-white px-4 py-3 text-navy placeholder:text-navy/30 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="phone"
+                    className="mb-1.5 block text-sm font-medium text-navy/80"
+                  >
+                    Phone Number *
+                  </label>
+                  <input
+                    id="phone"
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="07X XXX XXXX"
+                    className="w-full rounded-xl border border-gold/20 bg-white px-4 py-3 text-navy placeholder:text-navy/30 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="address"
+                    className="mb-1.5 block text-sm font-medium text-navy/80"
+                  >
+                    Delivery Address *
+                  </label>
+                  <textarea
+                    id="address"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="Your full delivery address"
+                    rows={3}
+                    className="w-full resize-none rounded-xl border border-gold/20 bg-white px-4 py-3 text-navy placeholder:text-navy/30 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="notes"
+                    className="mb-1.5 block text-sm font-medium text-navy/80"
+                  >
+                    Special Notes (optional)
+                  </label>
+                  <textarea
+                    id="notes"
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder="Any special requests or preferences"
+                    rows={2}
+                    className="w-full resize-none rounded-xl border border-gold/20 bg-white px-4 py-3 text-navy placeholder:text-navy/30 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="mb-6 font-serif text-xl font-bold text-navy">
+                Order Summary
+              </h3>
+              <div className="rounded-2xl border border-gold/20 bg-white p-6">
+                {selectedItems.length === 0 ? (
+                  <p className="py-6 text-center text-sm text-navy/40">
+                    No products selected yet. Choose items from the products
+                    section above.
+                  </p>
+                ) : (
+                  <ul className="space-y-3">
+                    {selectedItems.map((item) => (
+                      <li
+                        key={item.productName}
+                        className="flex items-center justify-between border-b border-gold/10 pb-3 text-sm last:border-0"
+                      >
+                        <span className="text-navy/80">{item.productName}</span>
+                        <span className="font-semibold text-navy">
+                          × {item.quantity}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {error && (
+                  <p className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+                    {error}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-6 py-4 text-base font-semibold text-white transition-all hover:bg-[#1fb855] hover:shadow-lg"
+                >
+                  <WhatsAppIcon />
+                  Send Order on WhatsApp
+                </button>
+                <p className="mt-3 text-center text-xs text-navy/40">
+                  You will be redirected to WhatsApp to send your order to{" "}
+                  <span className="font-medium text-navy/60">077 352 9674</span>
+                </p>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+    </>
+  );
+}
