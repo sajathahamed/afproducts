@@ -5,9 +5,12 @@ import Image from "next/image";
 import { formatPrice, formatWeight, products } from "@/lib/products";
 import {
   applyDiscount,
+  getUniversityGroup,
   identifyUniversityFromEmail,
   rollStudentDiscountPercent,
   UNIVERSITIES,
+  UNIVERSITY_GROUP_LABELS,
+  UNIVERSITY_GROUP_ORDER,
   validateStudentClaim,
 } from "@/lib/studentDiscount";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
@@ -431,11 +434,11 @@ export function HomeContent() {
                     />
                     <span>
                       <span className="block text-sm font-medium text-navy">
-                        I&apos;m a university student
+                        I&apos;m a university / NVQ / NAITA student
                       </span>
                       <span className="mt-0.5 block text-xs text-navy/50">
-                        Verify with uni email or student ID for a lucky 10–30%
-                        discount
+                        State, private, NVQ &amp; NAITA campuses — verify for a
+                        lucky 10–30% discount
                       </span>
                     </span>
                   </label>
@@ -458,7 +461,7 @@ export function HomeContent() {
                             resetStudentDiscount();
                             setError("");
                           }}
-                          placeholder="name@cmb.ac.lk"
+                          placeholder="name@sliit.lk or @cmb.ac.lk"
                           autoComplete="email"
                           className={inputClassName}
                         />
@@ -490,12 +493,25 @@ export function HomeContent() {
                           }}
                           className={inputClassName}
                         >
-                          <option value="">Select university</option>
-                          {UNIVERSITIES.map((uni) => (
-                            <option key={uni.id} value={uni.id}>
-                              {uni.name}
-                            </option>
-                          ))}
+                          <option value="">Select university / campus</option>
+                          {UNIVERSITY_GROUP_ORDER.map((group) => {
+                            const items = UNIVERSITIES.filter(
+                              (uni) => getUniversityGroup(uni) === group,
+                            );
+                            if (items.length === 0) return null;
+                            return (
+                              <optgroup
+                                key={group}
+                                label={UNIVERSITY_GROUP_LABELS[group]}
+                              >
+                                {items.map((uni) => (
+                                  <option key={uni.id} value={uni.id}>
+                                    {uni.name}
+                                  </option>
+                                ))}
+                              </optgroup>
+                            );
+                          })}
                         </select>
                       </div>
 
@@ -515,7 +531,7 @@ export function HomeContent() {
                             resetStudentDiscount();
                             setError("");
                           }}
-                          placeholder="Your university student ID"
+                          placeholder="Student / NVQ / registration ID"
                           className={inputClassName}
                         />
                       </div>
