@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { formatPrice, type Product } from "@/lib/products";
+import { formatPrice, formatWeight, type Product } from "@/lib/products";
 
 type ProductCardProps = {
   product: Product;
@@ -30,11 +30,16 @@ export function ProductCard({
         <span className="absolute top-3 right-3 rounded-full bg-navy/90 px-3 py-1 text-xs font-medium tracking-wide text-cream uppercase backdrop-blur-sm">
           {categoryEn} / {categoryTa}
         </span>
+        <span className="absolute bottom-3 left-3 rounded-full bg-spice/95 px-3 py-1 text-xs font-semibold tracking-wide text-cream backdrop-blur-sm">
+          {formatWeight(product.weightGrams)}
+        </span>
       </div>
 
       <div className="flex flex-1 flex-col p-5">
         <h3 className="font-serif text-xl font-bold text-navy">{product.name}</h3>
-        <p className="mt-0.5 font-tamil text-base font-medium text-navy/70">{product.nameTa}</p>
+        <p className="mt-0.5 font-tamil text-base font-medium text-navy/70">
+          {product.nameTa}
+        </p>
 
         <p className="mt-3 flex-1 text-sm leading-relaxed text-navy/60">
           {product.description}
@@ -43,13 +48,21 @@ export function ProductCard({
           {product.descriptionTa}
         </p>
 
-        <p className="mt-4 text-base font-semibold text-gold">
-          {formatPrice(product.price)}
-        </p>
+        <div className="mt-4 flex items-end justify-between gap-3">
+          <p className="text-base font-semibold text-gold">
+            {formatPrice(product.price)}
+          </p>
+          <p className="text-right text-xs font-medium text-spice">
+            Net {formatWeight(product.weightGrams)}
+            <span className="block text-navy/40">without packing</span>
+          </p>
+        </div>
 
         <div className="mt-5 flex items-center justify-between border-t border-gold/10 pt-4">
           <div>
-            <span className="block text-sm font-medium text-navy/70">Quantity</span>
+            <span className="block text-sm font-medium text-navy/70">
+              Quantity
+            </span>
             <span className="text-xs font-tamil text-navy/40">அளவு</span>
           </div>
           <div className="flex items-center gap-3">

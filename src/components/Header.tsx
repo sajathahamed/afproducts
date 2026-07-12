@@ -5,8 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 
 const navLinks = [
-  { href: "#products", label: "Products", labelTa: "பொருட்கள்" },
-  { href: "#order", label: "Order", labelTa: "ஆர்டர்" },
+  { href: "/#products", label: "Products", labelTa: "பொருட்கள்" },
+  { href: "/gallery", label: "Gallery", labelTa: "கேலரி" },
+  { href: "/#order", label: "Order", labelTa: "ஆர்டர்" },
 ];
 
 export function Header() {
@@ -59,16 +60,16 @@ export function Header() {
           aria-label="Main navigation"
         >
           {navLinks.map((link) => (
-            <a
+            <Link
               key={link.href}
               href={link.href}
               className="text-sm font-medium text-navy/80 transition-colors hover:text-gold"
             >
               {link.label}
-            </a>
+            </Link>
           ))}
           <a
-            href="#order"
+            href="/#order"
             className="rounded-full bg-navy px-5 py-2.5 text-sm font-medium text-cream transition-colors hover:bg-navy-light"
           >
             Order Now
@@ -77,7 +78,7 @@ export function Header() {
 
         <div className="flex items-center gap-2 md:hidden">
           <a
-            href="#order"
+            href="/#order"
             className="rounded-full bg-navy px-3.5 py-2 text-xs font-semibold text-cream sm:px-4 sm:text-sm"
           >
             Order
@@ -112,14 +113,16 @@ export function Header() {
           <ul className="space-y-1">
             {navLinks.map((link) => (
               <li key={link.href}>
-                <a
+                <Link
                   href={link.href}
                   className="flex min-h-12 items-center justify-between rounded-xl px-3 text-base font-medium text-navy transition-colors hover:bg-gold/10"
                   onClick={closeMenu}
                 >
                   <span>{link.label}</span>
-                  <span className="font-tamil text-sm text-navy/50">{link.labelTa}</span>
-                </a>
+                  <span className="font-tamil text-sm text-navy/50">
+                    {link.labelTa}
+                  </span>
+                </Link>
               </li>
             ))}
             <li>

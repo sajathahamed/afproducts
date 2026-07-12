@@ -1,13 +1,16 @@
-"use client";
-
 import { formatPrice } from "@/lib/products";
 
 type WhatsAppFabProps = {
   itemCount: number;
   total: number;
+  hasDiscount?: boolean;
 };
 
-export function WhatsAppFab({ itemCount, total }: WhatsAppFabProps) {
+export function WhatsAppFab({
+  itemCount,
+  total,
+  hasDiscount = false,
+}: WhatsAppFabProps) {
   if (itemCount === 0) return null;
 
   return (
@@ -20,7 +23,10 @@ export function WhatsAppFab({ itemCount, total }: WhatsAppFabProps) {
           <p className="text-sm font-semibold">
             {itemCount} item{itemCount !== 1 ? "s" : ""} selected
           </p>
-          <p className="truncate text-xs text-cream/70">{formatPrice(total)}</p>
+          <p className="truncate text-xs text-cream/70">
+            {formatPrice(total)}
+            {hasDiscount ? " with student discount" : ""}
+          </p>
         </div>
         <span className="shrink-0 rounded-xl bg-gold px-4 py-2 text-sm font-bold text-navy">
           Checkout

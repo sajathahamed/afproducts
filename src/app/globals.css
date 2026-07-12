@@ -1,11 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --navy: #1a2b44;
-  --navy-light: #243a5c;
+  /* Premium pickle palette — navy, gold, cream, spice */
+  --navy: #0b1a2a;
+  --navy-light: #163048;
   --gold: #c5a059;
   --gold-light: #d4b56e;
-  --cream: #faf8f5;
+  --cream: #fdf8f0;
+  --spice: #8b2e1f;
+  --spice-light: #a63a28;
 }
 
 @theme inline {
@@ -14,6 +17,8 @@
   --color-gold: var(--gold);
   --color-gold-light: var(--gold-light);
   --color-cream: var(--cream);
+  --color-spice: var(--spice);
+  --color-spice-light: var(--spice-light);
   --font-sans: var(--font-montserrat);
   --font-serif: var(--font-playfair);
   --font-tamil: var(--font-tamil);

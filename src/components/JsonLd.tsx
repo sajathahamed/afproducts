@@ -62,6 +62,11 @@ export function JsonLd() {
           availability: "https://schema.org/InStock",
           url: `${SITE_URL}/#products`,
         },
+        weight: {
+          "@type": "QuantitativeValue",
+          value: product.weightGrams,
+          unitCode: "GRM",
+        },
       },
     })),
   };

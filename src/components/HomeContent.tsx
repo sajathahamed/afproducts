@@ -2,7 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { formatPrice, products } from "@/lib/products";
+import { formatPrice, formatWeight, products } from "@/lib/products";
+import {
+  applyDiscount,
+  identifyUniversityFromEmail,
+  rollStudentDiscountPercent,
+  UNIVERSITIES,
+  validateStudentClaim,
+} from "@/lib/studentDiscount";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { ProductCard } from "./ProductCard";
 import { WhatsAppFab } from "./WhatsAppFab";
@@ -21,6 +28,9 @@ function WhatsAppIcon() {
   );
 }
 
+const inputClassName =
+  "w-full rounded-xl border border-gold/20 bg-white px-4 py-3.5 text-base text-navy placeholder:text-navy/30 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20 sm:py-3 sm:text-sm";
+
 export function HomeContent() {
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [name, setName] = useState("");
@@ -28,10 +38,23 @@ export function HomeContent() {
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
+  const [isStudent, setIsStudent] = useState(false);
+  const [studentEmail, setStudentEmail] = useState("");
+  const [universityId, setUniversityId] = useState("");
+  const [studentId, setStudentId] = useState("");
+  const [discountPercent, setDiscountPercent] = useState<number | null>(null);
+  const [verifiedUniversity, setVerifiedUniversity] = useState<string | null>(
+    null,
+  );
 
   const handleQuantityChange = (id: string, quantity: number) => {
     setQuantities((prev) => ({ ...prev, [id]: quantity }));
     setError("");
+  };
+
+  const resetStudentDiscount = () => {
+    setDiscountPercent(null);
+    setVerifiedUniversity(null);
   };
 
   const selectedItems = products
@@ -40,14 +63,25 @@ export function HomeContent() {
       productName: p.name,
       quantity: quantities[p.id],
       price: p.price,
+      weightGrams: p.weightGrams,
     }));
 
-  const orderTotal = selectedItems.reduce(
+  const orderSubtotal = selectedItems.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0,
   );
 
+  const discountApplied =
+    isStudent && discountPercent != null && discountPercent > 0
+      ? applyDiscount(orderSubtotal, discountPercent)
+      : null;
+
+  const orderTotal = discountApplied?.total ?? orderSubtotal;
   const itemCount = selectedItems.reduce((sum, item) => sum + item.quantity, 0);
+
+  const emailMatchedUni = studentEmail.trim()
+    ? identifyUniversityFromEmail(studentEmail)
+    : null;
 
   useEffect(() => {
     if (itemCount > 0) {
@@ -57,6 +91,43 @@ export function HomeContent() {
     }
     return () => document.body.classList.remove("has-mobile-checkout");
   }, [itemCount]);
+
+  const resolveStudentDiscount = ():
+    | {
+        claim: Extract<
+          ReturnType<typeof validateStudentClaim>,
+          { valid: true }
+        >;
+        percent: number;
+      }
+    | { error: string }
+    | null => {
+    const claim = validateStudentClaim({
+      email: studentEmail,
+      universityId,
+      studentId,
+    });
+
+    if (!claim.valid) {
+      resetStudentDiscount();
+      return { error: claim.error };
+    }
+
+    const percent = discountPercent ?? rollStudentDiscountPercent();
+    if (discountPercent == null) {
+      setDiscountPercent(percent);
+    }
+    setVerifiedUniversity(claim.university.name);
+    return { claim, percent };
+  };
+
+  const handleVerifyStudent = () => {
+    setError("");
+    const result = resolveStudentDiscount();
+    if (result && "error" in result) {
+      setError(result.error);
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,12 +150,39 @@ export function HomeContent() {
       return;
     }
 
+    let studentPayload: {
+      university: string;
+      studentEmail?: string;
+      studentId?: string;
+      discountPercent: number;
+      discountAmount: number;
+      subtotal: number;
+    } | null = null;
+
+    if (isStudent) {
+      const result = resolveStudentDiscount();
+      if (!result || "error" in result) {
+        setError(result?.error ?? "Student verification failed.");
+        return;
+      }
+      const applied = applyDiscount(orderSubtotal, result.percent);
+      studentPayload = {
+        university: result.claim.university.name,
+        studentEmail: result.claim.email,
+        studentId: result.claim.studentId,
+        discountPercent: result.percent,
+        discountAmount: applied.discountAmount,
+        subtotal: orderSubtotal,
+      };
+    }
+
     const url = buildWhatsAppUrl({
       name: name.trim(),
       phone: phone.trim(),
       address: address.trim(),
       items: selectedItems,
       notes: notes.trim() || undefined,
+      ...(studentPayload ?? {}),
     });
 
     window.open(url, "_blank", "noopener,noreferrer");
@@ -126,10 +224,10 @@ export function HomeContent() {
                 Browse Products
               </a>
               <a
-                href="#order"
+                href="/gallery"
                 className="min-h-12 rounded-full border border-cream/30 px-8 py-3.5 text-center text-sm font-semibold leading-none text-cream transition-colors hover:border-gold hover:text-gold sm:flex sm:items-center sm:justify-center"
               >
-                Order Now
+                View Gallery
               </a>
             </div>
           </div>
@@ -179,8 +277,8 @@ export function HomeContent() {
               பிரீமியம் ஊறுகாய் &amp; மாவு
             </p>
             <p className="mx-auto mt-4 max-w-xl text-navy/60">
-              Select your favourites and set quantities. Prices shown per unit
-              in Sri Lankan Rupees.
+              Select your favourites and set quantities. Prices shown per pack —
+              net weight without packing.
             </p>
             <p className="mx-auto mt-1 max-w-xl font-tamil text-sm text-navy/50">
               உங்களுக்குப் பிடித்த பொருட்களைத் தேர்ந்தெடுத்து அளவைக் குறிப்பிடுங்கள்.
@@ -257,7 +355,7 @@ export function HomeContent() {
                     placeholder="Your full name"
                     autoComplete="name"
                     enterKeyHint="next"
-                    className="w-full rounded-xl border border-gold/20 bg-white px-4 py-3.5 text-base text-navy placeholder:text-navy/30 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20 sm:py-3 sm:text-sm"
+                    className={inputClassName}
                   />
                 </div>
                 <div>
@@ -275,7 +373,7 @@ export function HomeContent() {
                     placeholder="07X XXX XXXX"
                     autoComplete="tel"
                     enterKeyHint="next"
-                    className="w-full rounded-xl border border-gold/20 bg-white px-4 py-3.5 text-base text-navy placeholder:text-navy/30 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20 sm:py-3 sm:text-sm"
+                    className={inputClassName}
                   />
                 </div>
                 <div>
@@ -293,7 +391,7 @@ export function HomeContent() {
                     autoComplete="street-address"
                     enterKeyHint="done"
                     rows={3}
-                    className="w-full resize-none rounded-xl border border-gold/20 bg-white px-4 py-3.5 text-base text-navy placeholder:text-navy/30 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20 sm:py-3 sm:text-sm"
+                    className={`resize-none ${inputClassName}`}
                   />
                 </div>
                 <div>
@@ -309,8 +407,144 @@ export function HomeContent() {
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Any special requests or preferences"
                     rows={2}
-                    className="w-full resize-none rounded-xl border border-gold/20 bg-white px-4 py-3.5 text-base text-navy placeholder:text-navy/30 focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/20 sm:py-3 sm:text-sm"
+                    className={`resize-none ${inputClassName}`}
                   />
+                </div>
+
+                <div className="rounded-xl border border-gold/20 bg-white p-4">
+                  <label className="flex cursor-pointer items-start gap-3">
+                    <input
+                      type="checkbox"
+                      checked={isStudent}
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        setIsStudent(checked);
+                        setError("");
+                        if (!checked) {
+                          setStudentEmail("");
+                          setUniversityId("");
+                          setStudentId("");
+                          resetStudentDiscount();
+                        }
+                      }}
+                      className="mt-1 h-4 w-4 rounded border-gold/40 text-gold focus:ring-gold/30"
+                    />
+                    <span>
+                      <span className="block text-sm font-medium text-navy">
+                        I&apos;m a university student
+                      </span>
+                      <span className="mt-0.5 block text-xs text-navy/50">
+                        Verify with uni email or student ID for a lucky 10–30%
+                        discount
+                      </span>
+                    </span>
+                  </label>
+
+                  {isStudent && (
+                    <div className="mt-4 space-y-3 border-t border-gold/10 pt-4">
+                      <div>
+                        <label
+                          htmlFor="student-email"
+                          className="mb-1.5 block text-sm font-medium text-navy/80"
+                        >
+                          University email
+                        </label>
+                        <input
+                          id="student-email"
+                          type="email"
+                          value={studentEmail}
+                          onChange={(e) => {
+                            setStudentEmail(e.target.value);
+                            resetStudentDiscount();
+                            setError("");
+                          }}
+                          placeholder="name@cmb.ac.lk"
+                          autoComplete="email"
+                          className={inputClassName}
+                        />
+                        {emailMatchedUni && (
+                          <p className="mt-1.5 text-xs text-navy/60">
+                            Detected: {emailMatchedUni.name}
+                          </p>
+                        )}
+                      </div>
+
+                      <p className="text-center text-xs text-navy/40">
+                        or verify with student ID
+                      </p>
+
+                      <div>
+                        <label
+                          htmlFor="university"
+                          className="mb-1.5 block text-sm font-medium text-navy/80"
+                        >
+                          University
+                        </label>
+                        <select
+                          id="university"
+                          value={universityId}
+                          onChange={(e) => {
+                            setUniversityId(e.target.value);
+                            resetStudentDiscount();
+                            setError("");
+                          }}
+                          className={inputClassName}
+                        >
+                          <option value="">Select university</option>
+                          {UNIVERSITIES.map((uni) => (
+                            <option key={uni.id} value={uni.id}>
+                              {uni.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="student-id"
+                          className="mb-1.5 block text-sm font-medium text-navy/80"
+                        >
+                          Student ID
+                        </label>
+                        <input
+                          id="student-id"
+                          type="text"
+                          value={studentId}
+                          onChange={(e) => {
+                            setStudentId(e.target.value);
+                            resetStudentDiscount();
+                            setError("");
+                          }}
+                          placeholder="Your university student ID"
+                          className={inputClassName}
+                        />
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={handleVerifyStudent}
+                        className="w-full rounded-xl border border-gold/40 bg-cream px-4 py-3 text-sm font-semibold text-navy transition-colors hover:border-gold hover:bg-gold/10"
+                      >
+                        Verify &amp; unlock discount
+                      </button>
+
+                      {discountPercent != null && verifiedUniversity && (
+                        <p className="rounded-lg bg-gold/10 px-3 py-2 text-sm text-navy">
+                          {discountPercent === 30 ? (
+                            <>
+                              Lucky you! <strong>{discountPercent}%</strong> off
+                              for {verifiedUniversity}
+                            </>
+                          ) : (
+                            <>
+                              Verified: <strong>{discountPercent}%</strong>{" "}
+                              student discount for {verifiedUniversity}
+                            </>
+                          )}
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -335,7 +569,8 @@ export function HomeContent() {
                         <div>
                           <span className="text-navy/80">{item.productName}</span>
                           <p className="text-xs text-navy/40">
-                            {formatPrice(item.price)} each
+                            {formatPrice(item.price)} ·{" "}
+                            {formatWeight(item.weightGrams)} each
                           </p>
                         </div>
                         <span className="text-right font-semibold text-navy">
@@ -350,13 +585,34 @@ export function HomeContent() {
                 )}
 
                 {selectedItems.length > 0 && (
-                  <div className="mt-4 flex items-center justify-between border-t border-gold/20 pt-4">
-                    <span className="font-medium text-navy">
-                      Total / மொத்தம்
-                    </span>
-                    <span className="font-serif text-lg font-bold text-gold">
-                      {formatPrice(orderTotal)}
-                    </span>
+                  <div className="mt-4 space-y-2 border-t border-gold/20 pt-4">
+                    {discountApplied && discountPercent != null ? (
+                      <>
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-navy/70">Subtotal</span>
+                          <span className="text-navy">
+                            {formatPrice(orderSubtotal)}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-navy/70">
+                            Student discount ({discountPercent}%
+                            {discountPercent === 30 ? " · lucky!" : ""})
+                          </span>
+                          <span className="text-navy">
+                            −{formatPrice(discountApplied.discountAmount)}
+                          </span>
+                        </div>
+                      </>
+                    ) : null}
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-navy">
+                        Total / மொத்தம்
+                      </span>
+                      <span className="font-serif text-lg font-bold text-gold">
+                        {formatPrice(orderTotal)}
+                      </span>
+                    </div>
                   </div>
                 )}
 
@@ -383,7 +639,11 @@ export function HomeContent() {
         </div>
       </section>
 
-      <WhatsAppFab itemCount={itemCount} total={orderTotal} />
+      <WhatsAppFab
+        itemCount={itemCount}
+        total={orderTotal}
+        hasDiscount={discountApplied != null}
+      />
     </>
   );
 }

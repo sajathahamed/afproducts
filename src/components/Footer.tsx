@@ -46,7 +46,7 @@ export function Footer() {
               WhatsApp. We confirm availability and arrange delivery.
             </p>
             <a
-              href="#order"
+              href="/#order"
               className="mt-4 inline-flex min-h-11 items-center rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-navy transition-colors hover:bg-gold-light"
             >
               Order Now
