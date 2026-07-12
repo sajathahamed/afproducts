@@ -417,6 +417,39 @@ function getEmailDomain(email: string): string | null {
   return trimmed.slice(at + 1);
 }
 
+/** Free / personal inboxes — not allowed for student verification. */
+const BLOCKED_EMAIL_DOMAINS = new Set([
+  "gmail.com",
+  "googlemail.com",
+  "yahoo.com",
+  "yahoo.co.uk",
+  "yahoo.co.in",
+  "hotmail.com",
+  "outlook.com",
+  "live.com",
+  "msn.com",
+  "icloud.com",
+  "me.com",
+  "aol.com",
+  "protonmail.com",
+  "proton.me",
+  "mail.com",
+  "yandex.com",
+  "zoho.com",
+]);
+
+export function isBlockedPersonalEmail(email: string): boolean {
+  const domain = getEmailDomain(email);
+  if (!domain) return false;
+  if (BLOCKED_EMAIL_DOMAINS.has(domain)) return true;
+  // Catch regional Gmail-style hosts: gmail.co.uk, gmail.lk, etc.
+  return (
+    domain === "gmail.com" ||
+    domain.startsWith("gmail.") ||
+    domain.endsWith(".gmail.com")
+  );
+}
+
 function domainMatches(emailDomain: string, uniDomain: string): boolean {
   return emailDomain === uniDomain || emailDomain.endsWith(`.${uniDomain}`);
 }
@@ -468,6 +501,14 @@ export function validateStudentClaim(
   const universityId = input.universityId?.trim() ?? "";
 
   if (email) {
+    if (isBlockedPersonalEmail(email)) {
+      return {
+        valid: false,
+        error:
+          "Gmail and other personal emails are not allowed. Use your university / campus email, or select your campus and enter your student ID only.",
+      };
+    }
+
     const fromEmail = identifyUniversityFromEmail(email);
     if (fromEmail) {
       return {

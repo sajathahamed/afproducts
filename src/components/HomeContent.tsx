@@ -7,6 +7,7 @@ import {
   applyDiscount,
   getUniversityGroup,
   identifyUniversityFromEmail,
+  isBlockedPersonalEmail,
   rollStudentDiscountPercent,
   UNIVERSITIES,
   UNIVERSITY_GROUP_LABELS,
@@ -82,9 +83,14 @@ export function HomeContent() {
   const orderTotal = discountApplied?.total ?? orderSubtotal;
   const itemCount = selectedItems.reduce((sum, item) => sum + item.quantity, 0);
 
-  const emailMatchedUni = studentEmail.trim()
-    ? identifyUniversityFromEmail(studentEmail)
-    : null;
+  const emailBlocked = studentEmail.trim()
+    ? isBlockedPersonalEmail(studentEmail)
+    : false;
+
+  const emailMatchedUni =
+    studentEmail.trim() && !emailBlocked
+      ? identifyUniversityFromEmail(studentEmail)
+      : null;
 
   useEffect(() => {
     if (itemCount > 0) {
@@ -457,14 +463,27 @@ export function HomeContent() {
                           type="email"
                           value={studentEmail}
                           onChange={(e) => {
-                            setStudentEmail(e.target.value);
+                            const value = e.target.value;
+                            setStudentEmail(value);
                             resetStudentDiscount();
-                            setError("");
+                            if (value.trim() && isBlockedPersonalEmail(value)) {
+                              setError(
+                                "Gmail and personal emails are blocked. Use a university / campus email, or leave email empty and verify with campus + student ID.",
+                              );
+                            } else {
+                              setError("");
+                            }
                           }}
-                          placeholder="name@sliit.lk or @cmb.ac.lk"
+                          placeholder="name@sliit.lk or @cmb.ac.lk — not Gmail"
                           autoComplete="email"
                           className={inputClassName}
+                          aria-invalid={emailBlocked}
                         />
+                        {emailBlocked && (
+                          <p className="mt-1.5 text-xs text-spice">
+                            Gmail / personal emails are not allowed.
+                          </p>
+                        )}
                         {emailMatchedUni && (
                           <p className="mt-1.5 text-xs text-navy/60">
                             Detected: {emailMatchedUni.name}
